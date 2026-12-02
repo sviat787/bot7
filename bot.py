@@ -315,6 +315,8 @@ async def cmd_addadmin(message: Message) -> None:
 
     parts = (message.text or "").split(maxsplit=1)
     parsed = parse_target(parts[1] if len(parts) > 1 else "")
+
+
 if __name__ == "__main__":
     try:
         asyncio.run(main())
