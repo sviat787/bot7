@@ -33,7 +33,7 @@ TEXTS = {
 }
 
 class OfferStates(StatesGroup):
-waiting_for_price = State()
+    waiting_for_price = State()
 waiting_for_currency = State()
 waiting_for_lang = State()
 
