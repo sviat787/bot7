@@ -18,14 +18,14 @@ TEXTS = {
 },
 "en": {
 "title": "📩 <b>New Purchase Offer</b>",
-"nft": "🖼 <b>NFT:</b> <a href="{url}">Open item</a>",
+"nft": "🖼 <b>NFT:</b> <a href=\"{url}\">Open item</a>",
 "price": "💰 <b>Price:</b> <code>{price} {currency}</code>",
 "hint": "Tap the button below to proceed with transfer:",
 "btn": "Transfer NFT",
 },
 "ru": {
 "title": "📩 <b>Новое предложение покупки (Оффер)</b>",
-"nft": "🖼 <b>NFT:</b> <a href="{url}">Открыть объект</a>",
+"nft": "🖼 <b>NFT:</b> <a href=\"{url}\">Открыть объект</a>",
 "price": "💰 <b>Цена:</b> <code>{price} {currency}</code>",
 "hint": "Нажми кнопку ниже, чтобы перейти к передаче:",
 "btn": "Передать NFT",
