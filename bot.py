@@ -40,7 +40,7 @@ waiting_for_lang = State()
 def is_valid_url(text: str) -> bool:
     return bool(re.match(r"^https?://\S+$", text.strip()))
 
-def normalize_lang(raw: str | None) -> str:
+    def normalize_lang(raw: str | None) -> str:
 if not raw:
 return "ua"
 val = raw.strip().lower()
