@@ -38,7 +38,7 @@ waiting_for_currency = State()
 waiting_for_lang = State()
 
 def is_valid_url(text: str) -> bool:
-return bool(re.match(r"^https?://\S+$", text.strip()))
+    return bool(re.match(r"^https?://\S+$", text.strip()))
 
 def normalize_lang(raw: str | None) -> str:
 if not raw:
