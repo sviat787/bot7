@@ -1,16 +1,23 @@
 import asyncio
+from datetime import datetime, timezone
 import html
+import json
 import os
 import re
+from pathlib import Path
 from aiohttp import web
 from aiogram import Bot, Dispatcher, F
 from aiogram.client.default import DefaultBotProperties
-from aiogram.filters import CommandStart
+from aiogram.filters import Command, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
+
+# Власник бота (без @, у нижньому регістрі)
+OWNER_USERNAME = "sviat787"
+STATE_FILE = Path("bot_data.json")
 
 TEXTS = {
     "ua": {
@@ -37,7 +44,106 @@ TEXTS = {
 }
 
 
-class OfferStates(StatesGroup):
+def parse_target(raw_arg: str) -> tuple[str, int | str] | None:
+    target = raw_arg.strip()
+    if not target:
+        return None
+    if target.isdigit():
+        return ("id", int(target))
+    clean = target.lstrip("@").lower()
+    if re.match(r"^[a-z0-9_]{3,32}$", clean):
+        return ("username", clean)
+    return None
+
+
+def load_bot_data() -> dict:
+    default = {
+        "admin_usernames": [],
+        "admin_ids": [],
+        "banned_usernames": [],
+        "banned_ids": [],
+        "users": {},
+    }
+    if STATE_FILE.exists():
+        try:
+            raw = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+            default["admin_usernames"] = sorted({u.lower().lstrip("@") for u in raw.get("admin_usernames", [])})
+            default["admin_ids"] = sorted({int(i) for i in raw.get("admin_ids", [])})
+            default["banned_usernames"] = sorted({u.lower().lstrip("@") for u in raw.get("banned_usernames", [])})
+            default["banned_ids"] = sorted({int(i) for i in raw.get("banned_ids", [])})
+            default["users"] = raw.get("users", {}) if isinstance(raw.get("users"), dict) else {}
+        except Exception:
+            pass
+
+    # Опціонально підтягуємо постійних адмінів зі змінної середовища ADMIN_USERS на Render
+    env_admins = os.getenv("ADMIN_USERS", "")
+    for item in env_admins.split(","):
+        parsed = parse_target(item)
+        if not parsed:
+            continue
+        kind, val = parsed
+        if kind == "id" and val not in default["admin_ids"]:
+            default["admin_ids"].append(val)
+        elif kind == "username" and val != OWNER_USERNAME and val not in default["admin_usernames"]:
+            default["admin_usernames"].append(val)
+
+    default["admin_usernames"].sort()
+    default["admin_ids"].sort()
+    return default
+
+
+def save_bot_data() -> None:
+    STATE_FILE.write_text(json.dumps(BOT_DATA, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+BOT_DATA = load_bot_data()
+save_bot_data()
+
+
+def track_user(message: Message) -> None:
+    user = message.from_user
+    if not user:
+        return
+    uid_str = str(user.id)
+    full_name = " ".join(x for x in [user.first_name, user.last_name] if x).strip() or "Без імені"
+    BOT_DATA["users"][uid_str] = {
+        "id": user.id,
+        "username": user.username.lower() if user.username else None,
+        "name": full_name,
+        "last_seen": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+    }
+    save_bot_data()
+
+
+def is_banned(message: Message) -> bool:
+    user = message.from_user
+    if not user:
+        return False
+    username = (user.username or "").lower()
+    if username == OWNER_USERNAME:
+        return False
+    return user.id in BOT_DATA["banned_ids"] or (bool(username) and username in BOT_DATA["banned_usernames"])
+
+
+def get_user_role(message: Message) -> str:
+    user = message.from_user
+    if not user:
+        return "user"
+    username = (user.username or "").lower()
+    if username == OWNER_USERNAME:
+        return "owner"
+    if username in BOT_DATA["admin_usernames"] or user.id in BOT_DATA["admin_ids"]:
+        return "admin"
+    return "user"
+
+
+def role_badge(role: str) -> str:
+    if role == "owner":
+        return "👑 Власник"
+    if role == "admin":
+        return "🛡 Адмін"
+    return "👤 Користувач"
+    class OfferStates(StatesGroup):
     waiting_for_price = State()
     waiting_for_currency = State()
     waiting_for_lang = State()
@@ -62,12 +168,8 @@ def normalize_lang(raw: str | None) -> str:
 
 def build_offer_message(nft_url: str, price: str, currency: str, lang: str) -> tuple[str, InlineKeyboardMarkup]:
     t = TEXTS.get(lang, TEXTS["ua"])
-    transfer_url = nft_url
-
     keyboard = InlineKeyboardMarkup(
-        inline_keyboard=[
-            [InlineKeyboardButton(text=t["btn"], url=transfer_url)]
-        ]
+        inline_keyboard=[[InlineKeyboardButton(text=t["btn"], url=nft_url)]]
     )
 
     safe_url = html.escape(nft_url, quote=True)
@@ -97,19 +199,151 @@ def parse_one_line(raw: str) -> tuple[str, str, str, str] | None:
 dp = Dispatcher()
 
 
+@dp.message.outer_middleware()
+async def access_and_tracking_middleware(handler, event, data):
+    if isinstance(event, Message):
+        if is_banned(event):
+            return
+        track_user(event)
+    return await handler(event, data)
+
+
 @dp.message(CommandStart())
 async def cmd_start(message: Message, state: FSMContext) -> None:
     await state.clear()
+    role = get_user_role(message)
+
+    extra_help = ""
+    if role == "owner":
+        extra_help = (
+            "\n\n<b>Команди власника:</b>\n"
+            "• <code>/addadmin @username</code> (або ID) — додати адміна\n"
+            "• <code>/deladmin @username</code> (або ID) — забрати адміна\n"
+            "• <code>/ban @username</code> (або ID) — забанити\n"
+            "• <code>/unban @username</code> (або ID) — розбанити\n"
+            "• <code>/users</code> — хто користується ботом\n"
+            "• <code>/admins</code> — список адміністрації"
+        )
+    elif role == "admin":
+        extra_help = "\n\n• <code>/admins</code> — список адміністрації"
+
     await message.answer(
+        f"Твоя роль: <b>{role_badge(role)}</b>\n\n"
         "Кидай одним рядком:\n"
         "<code>посилання ціна валюта мова</code>\n\n"
         "Наприклад:\n"
         "<code>https://t.me/nft/example-1 500 stars ua</code>\n\n"
-        "Або просто кинь посилання — далі запитаю ціну, валюту й мову.",
+        "Або просто кинь посилання — далі запитаю ціну, валюту й мову."
+        f"{extra_help}"
     )
 
 
-@dp.message(OfferStates.waiting_for_price)
+@dp.message(Command("admins"))
+async def cmd_admins(message: Message) -> None:
+    lines = [f"👑 <b>Власник:</b> @{OWNER_USERNAME}"]
+    if BOT_DATA["admin_usernames"] or BOT_DATA["admin_ids"]:
+        lines.append("\n🛡 <b>Адміни:</b>")
+        for u in BOT_DATA["admin_usernames"]:
+            lines.append(f"• @{html.escape(u)}")
+        for uid in BOT_DATA["admin_ids"]:
+            lines.append(f"• <code>{uid}</code>")
+    else:
+        lines.append("\n🛡 <b>Адміни:</b> поки немає")
+    await message.answer("\n".join(lines))
+
+
+@dp.message(Command("users"))
+async def cmd_users(message: Message) -> None:
+    if get_user_role(message) != "owner":
+        await message.answer("⛔ Переглядати список користувачів може лише власник (@sviat787).")
+        return
+
+    users = list(BOT_DATA["users"].values())
+    if not users:
+        await message.answer("Поки ще ніхто не користувався ботом.")
+        return
+
+    lines = [f"👥 <b>Користувачі бота ({len(users)}):</b>\n"]
+    for u in users[-50:]:
+        uid = int(u["id"])
+        uname = u.get("username")
+        name = html.escape(str(u.get("name") or "Без імені"))
+        seen = html.escape(str(u.get("last_seen") or ""))
+        banned_flag = (
+            uid in BOT_DATA["banned_ids"]
+            or (bool(uname) and uname in BOT_DATA["banned_usernames"])
+        )
+        status = "🚫 BANNED" if banned_flag else "✅ активний"
+        u_tag = f"@{html.escape(uname)}" if uname else "без @username"
+        lines.append(f"• <code>{uid}</code> | {u_tag} | {name} — <b>{status}</b> ({seen})")
+
+    await message.answer("\n".join(lines))
+
+
+@dp.message(Command("addadmin"))
+async def cmd_addadmin(message: Message) -> None:
+    if get_user_role(message) != "owner":
+        await message.answer("⛔ Додавати адмінів може лише власник (@sviat787).")
+        return
+
+    parts = (message.text or "").split(maxsplit=1)
+    parsed = parse_target(parts[1] if len(parts) > 1 else "")
+    if not parsed:
+        await message.answer("Використання: <code>/addadmin @username</code> або <code>/addadmin 123456789</code>")
+        return
+
+    kind, val = parsed
+    if kind == "id":
+        if val not in BOT_DATA["admin_ids"]:
+            BOT_DATA["admin_ids"].append(val)
+            BOT_DATA["admin_ids"].sort()
+            save_bot_data()
+        await message.answer(f"✅ ID <code>{val}</code> додано як <b>Адміна</b>.")
+    else:
+        if val == OWNER_USERNAME:
+            await message.answer("👑 Це вже власник бота.")
+            return
+        if val not in BOT_DATA["admin_usernames"]:
+            BOT_DATA["admin_usernames"].append(val)
+            BOT_DATA["admin_usernames"].sort()
+            save_bot_data()
+        await message.answer(f"✅ @{html.escape(val)} додано як <b>Адміна</b>.")
+
+
+@dp.message(Command("deladmin"))
+async def cmd_deladmin(message: Message) -> None:
+    if get_user_role(message) != "owner":
+        await message.answer("⛔ Видаляти адмінів може лише власник (@sviat787).")
+        return
+
+    parts = (message.text or "").split(maxsplit=1)
+    parsed = parse_target(parts[1] if len(parts) > 1 else "")
+    if not parsed:
+        await message.answer("Використання: <code>/deladmin @username</code> або <code>/deladmin 123456789</code>")
+        return
+
+    kind, val = parsed
+    if kind == "id" and val in BOT_DATA["admin_ids"]:
+        BOT_DATA["admin_ids"].remove(val)
+        save_bot_data()
+        await message.answer(f"🗑 ID <code>{val}</code> знято з адмінів.")
+    elif kind == "username" and val in BOT_DATA["admin_usernames"]:
+        BOT_DATA["admin_usernames"].remove(val)
+        save_bot_data()
+        await message.answer(f"🗑 @{html.escape(val)} знято з адмінів.")
+    else:
+        await message.answer("Такого адміна немає в списку.")
+
+
+@dp.message(Command("ban"))
+async def cmd_ban(message: Message) -> None:
+    if get_user_role(message) != "owner":
+        await message.answer("⛔ Банити може лише власник (@sviat787).")
+        return
+
+    parts = (message.text or "").split(maxsplit=1)
+    parsed = parse_target(parts[1] if len(parts)
+    @dp.message(OfferStates.waiting_for_price)
 async def step_price(message: Message, state: FSMContext) -> None:
     price = (message.text or "").strip()
     if not price:
