@@ -11,7 +11,7 @@ BOT_TOKEN = os.getnev ("BOT_TOKEN")
 TEXTS = {
 "ua": {
 "title": "📩 <b>Нова пропозиція покупки (Офер)</b>",
-"nft": "🖼 <b>NFT:</b> <a href="{url}">Відкрити об'єкт</a>",
+"nft": "🖼 <b>NFT:</b> <a href=\"{url}\">Відкрити об'єкт</a>",
 "price": "💰 <b>Ціна:</b> <code>{price} {currency}</code>",
 "hint": "Натисни кнопку нижче, щоб перейти до передачі:",
 "btn": "Передати NFT",
