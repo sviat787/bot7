@@ -316,6 +316,32 @@ async def cmd_addadmin(message: Message) -> None:
     parts = (message.text or "").split(maxsplit=1)
     parsed = parse_target(parts[1] if len(parts) > 1 else "")
 
+async def health_handler(request: web.Request) -> web.Response:
+    return web.Response(text="OK")
+
+
+async def start_web_server() -> None:
+    port = int(os.getenv("PORT", "10000"))
+    app = web.Application()
+    app.router.add_get("/", health_handler)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+    print(f"[INFO] HTTP server started on 0.0.0.0:{port}", flush=True)
+
+
+async def main() -> None:
+    if not BOT_TOKEN or not BOT_TOKEN.strip():
+        raise RuntimeError(
+            "BOT_TOKEN is empty or not set in Render Environment variables"
+        )
+    bot = Bot(token=BOT_TOKEN.strip(), default=DefaultBotProperties(parse_mode="HTML"))
+    await start_web_server()
+    await bot.delete_webhook(drop_pending_updates=True)
+    print("[INFO] Starting bot polling...", flush=True)
+    await dp.start_polling(bot)
+
 
 if __name__ == "__main__":
     try:
@@ -324,3 +350,4 @@ if __name__ == "__main__":
         print("[FATAL ERROR]", flush=True)
         traceback.print_exc()
         raise SystemExit(1)
+
