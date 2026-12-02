@@ -4,6 +4,7 @@ import html
 import json
 import os
 import re
+import traceback
 from pathlib import Path
 from aiohttp import web
 from aiogram import Bot, Dispatcher, F
@@ -318,6 +319,6 @@ if __name__ == "__main__":
     try:
         asyncio.run(main())
     except Exception:
-        print("[FATAL ERROR]"),
+        print("[FATAL ERROR]", flush=True)
         traceback.print_exc()
         raise SystemExit(1)
