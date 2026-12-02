@@ -2,7 +2,9 @@ import asyncio
 import html
 import os
 import re
+from aiohttp import web
 from aiogram import Bot, Dispatcher, F
+from aiogram.client.default import DefaultBotProperties
 from aiogram.filters import CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
@@ -58,14 +60,14 @@ def normalize_lang(raw: str | None) -> str:
     return "ua"
 
 
-def build_offer_message(
-    nft_url: str, price: str, currency: str, lang: str
-) -> tuple[str, InlineKeyboardMarkup]:
+def build_offer_message(nft_url: str, price: str, currency: str, lang: str) -> tuple[str, InlineKeyboardMarkup]:
     t = TEXTS.get(lang, TEXTS["ua"])
     transfer_url = nft_url
 
     keyboard = InlineKeyboardMarkup(
-        inline_keyboard=[[InlineKeyboardButton(text=t["btn"], url=transfer_url)]]
+        inline_keyboard=[
+            [InlineKeyboardButton(text=t["btn"], url=transfer_url)]
+        ]
     )
 
     safe_url = html.escape(nft_url, quote=True)
@@ -82,10 +84,6 @@ def build_offer_message(
 
 
 def parse_one_line(raw: str) -> tuple[str, str, str, str] | None:
-    """
-    Формати: <url> <ціна> <валюта> [мова]
-    Приклад: https://t.me/nft/test-1 500 stars ua
-    """
     parts = raw.strip().split()
     if len(parts) < 3:
         return None
@@ -108,7 +106,6 @@ async def cmd_start(message: Message, state: FSMContext) -> None:
         "Наприклад:\n"
         "<code>https://t.me/nft/example-1 500 stars ua</code>\n\n"
         "Або просто кинь посилання — далі запитаю ціну, валюту й мову.",
-        parse_mode="HTML",
     )
 
 
@@ -139,31 +136,26 @@ async def step_lang(message: Message, state: FSMContext) -> None:
     lang = normalize_lang(message.text)
     data = await state.get_data()
     await state.clear()
+
     text, keyboard = build_offer_message(
         nft_url=data["nft_url"],
         price=data["price"],
         currency=data["currency"],
         lang=lang,
     )
-    await message.answer(
-        text, parse_mode="HTML", reply_markup=keyboard, disable_web_page_preview=False
-    )
+    await message.answer(text, reply_markup=keyboard, disable_web_page_preview=False)
 
 
 @dp.message(F.text)
 async def handle_text(message: Message, state: FSMContext) -> None:
     raw = (message.text or "").strip()
+
     parsed = parse_one_line(raw)
     if parsed:
         url, price, currency, lang = parsed
         await state.clear()
         text, keyboard = build_offer_message(url, price, currency, lang)
-        await message.answer(
-            text,
-            parse_mode="HTML",
-            reply_markup=keyboard,
-            disable_web_page_preview=False,
-        )
+        await message.answer(text, reply_markup=keyboard, disable_web_page_preview=False)
         return
 
     if is_valid_url(raw):
@@ -176,14 +168,28 @@ async def handle_text(message: Message, state: FSMContext) -> None:
         "Не розпізнав формат. Напиши:\n"
         "<code>посилання ціна валюта мова</code>\n"
         "Наприклад: <code>https://t.me/nft/test 500 stars ua</code>",
-        parse_mode="HTML",
     )
+
+
+async def health_handler(request: web.Request) -> web.Response:
+    return web.Response(text="OK")
+
+
+async def start_web_server() -> None:
+    port = int(os.getenv("PORT", "10000"))
+    app = web.Application()
+    app.router.add_get("/", health_handler)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
 
 
 async def main() -> None:
     if not BOT_TOKEN:
-        raise ValueError("Не задано змінну оточення BOT_TOKEN!")
-    bot = Bot(token=BOT_TOKEN)
+        raise RuntimeError("BOT_TOKEN is not set in environment variables")
+    bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode="HTML"))
+    await start_web_server()
     await dp.start_polling(bot)
 
 
