@@ -67,11 +67,17 @@ def load_bot_data() -> dict:
     if STATE_FILE.exists():
         try:
             raw = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-            default["admin_usernames"] = sorted({u.lower().lstrip("@") for u in raw.get("admin_usernames", [])})
+            default["admin_usernames"] = sorted(
+                {u.lower().lstrip("@") for u in raw.get("admin_usernames", [])}
+            )
             default["admin_ids"] = sorted({int(i) for i in raw.get("admin_ids", [])})
-            default["banned_usernames"] = sorted({u.lower().lstrip("@") for u in raw.get("banned_usernames", [])})
+            default["banned_usernames"] = sorted(
+                {u.lower().lstrip("@") for u in raw.get("banned_usernames", [])}
+            )
             default["banned_ids"] = sorted({int(i) for i in raw.get("banned_ids", [])})
-            default["users"] = raw.get("users", {}) if isinstance(raw.get("users"), dict) else {}
+            default["users"] = (
+                raw.get("users", {}) if isinstance(raw.get("users"), dict) else {}
+            )
         except Exception:
             pass
 
@@ -84,7 +90,11 @@ def load_bot_data() -> dict:
         kind, val = parsed
         if kind == "id" and val not in default["admin_ids"]:
             default["admin_ids"].append(val)
-        elif kind == "username" and val != OWNER_USERNAME and val not in default["admin_usernames"]:
+        elif (
+            kind == "username"
+            and val != OWNER_USERNAME
+            and val not in default["admin_usernames"]
+        ):
             default["admin_usernames"].append(val)
 
     default["admin_usernames"].sort()
@@ -93,7 +103,9 @@ def load_bot_data() -> dict:
 
 
 def save_bot_data() -> None:
-    STATE_FILE.write_text(json.dumps(BOT_DATA, ensure_ascii=False, indent=2), encoding="utf-8")
+    STATE_FILE.write_text(
+        json.dumps(BOT_DATA, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
 
 
 BOT_DATA = load_bot_data()
@@ -105,7 +117,10 @@ def track_user(message: Message) -> None:
     if not user:
         return
     uid_str = str(user.id)
-    full_name = " ".join(x for x in [user.first_name, user.last_name] if x).strip() or "Без імені"
+    full_name = (
+        " ".join(x for x in [user.first_name, user.last_name] if x).strip()
+        or "Без імені"
+    )
     BOT_DATA["users"][uid_str] = {
         "id": user.id,
         "username": user.username.lower() if user.username else None,
@@ -122,7 +137,9 @@ def is_banned(message: Message) -> bool:
     username = (user.username or "").lower()
     if username == OWNER_USERNAME:
         return False
-    return user.id in BOT_DATA["banned_ids"] or (bool(username) and username in BOT_DATA["banned_usernames"])
+    return user.id in BOT_DATA["banned_ids"] or (
+        bool(username) and username in BOT_DATA["banned_usernames"]
+    )
 
 
 def get_user_role(message: Message) -> str:
@@ -143,8 +160,10 @@ def role_badge(role: str) -> str:
     if role == "admin":
         return "🛡 Адмін"
     return "👤 Користувач"
-    class OfferStates(StatesGroup):
-waiting_for_price = State()
+
+
+class OfferStates(StatesGroup):
+    waiting_for_price = State()
     waiting_for_currency = State()
     waiting_for_lang = State()
 
@@ -166,7 +185,9 @@ def normalize_lang(raw: str | None) -> str:
     return "ua"
 
 
-def build_offer_message(nft_url: str, price: str, currency: str, lang: str) -> tuple[str, InlineKeyboardMarkup]:
+def build_offer_message(
+    nft_url: str, price: str, currency: str, lang: str
+) -> tuple[str, InlineKeyboardMarkup]:
     t = TEXTS.get(lang, TEXTS["ua"])
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[[InlineKeyboardButton(text=t["btn"], url=nft_url)]]
@@ -255,7 +276,9 @@ async def cmd_admins(message: Message) -> None:
 @dp.message(Command("users"))
 async def cmd_users(message: Message) -> None:
     if get_user_role(message) != "owner":
-        await message.answer("⛔ Переглядати список користувачів може лише власник (@sviat787).")
+        await message.answer(
+            "⛔ Переглядати список користувачів може лише власник (@sviat787)."
+        )
         return
 
     users = list(BOT_DATA["users"].values())
@@ -269,13 +292,14 @@ async def cmd_users(message: Message) -> None:
         uname = u.get("username")
         name = html.escape(str(u.get("name") or "Без імені"))
         seen = html.escape(str(u.get("last_seen") or ""))
-        banned_flag = (
-            uid in BOT_DATA["banned_ids"]
-            or (bool(uname) and uname in BOT_DATA["banned_usernames"])
+        banned_flag = uid in BOT_DATA["banned_ids"] or (
+            bool(uname) and uname in BOT_DATA["banned_usernames"]
         )
         status = "🚫 BANNED" if banned_flag else "✅ активний"
         u_tag = f"@{html.escape(uname)}" if uname else "без @username"
-        lines.append(f"• <code>{uid}</code> | {u_tag} | {name} — <b>{status}</b> ({seen})")
+        lines.append(
+            f"• <code>{uid}</code> | {u_tag} | {name} — <b>{status}</b> ({seen})"
+        )
 
     await message.answer("\n".join(lines))
 
@@ -283,149 +307,10 @@ async def cmd_users(message: Message) -> None:
 @dp.message(Command("addadmin"))
 async def cmd_addadmin(message: Message) -> None:
     if get_user_role(message) != "owner":
-        await message.answer("⛔ Додавати адмінів може лише власник (@sviat787).")
+        await message.answer(
+            "⛔ Додавати адмінів може лише власник (@sviat787)."
+        )
         return
 
     parts = (message.text or "").split(maxsplit=1)
     parsed = parse_target(parts[1] if len(parts) > 1 else "")
-    if not parsed:
-        await message.answer("Використання: <code>/addadmin @username</code> або <code>/addadmin 123456789</code>")
-        return
-
-    kind, val = parsed
-    if kind == "id":
-        if val not in BOT_DATA["admin_ids"]:
-            BOT_DATA["admin_ids"].append(val)
-            BOT_DATA["admin_ids"].sort()
-            save_bot_data()
-        await message.answer(f"✅ ID <code>{val}</code> додано як <b>Адміна</b>.")
-    else:
-        if val == OWNER_USERNAME:
-            await message.answer("👑 Це вже власник бота.")
-            return
-        if val not in BOT_DATA["admin_usernames"]:
-            BOT_DATA["admin_usernames"].append(val)
-            BOT_DATA["admin_usernames"].sort()
-            save_bot_data()
-        await message.answer(f"✅ @{html.escape(val)} додано як <b>Адміна</b>.")
-
-
-@dp.message(Command("deladmin"))
-async def cmd_deladmin(message: Message) -> None:
-    if get_user_role(message) != "owner":
-        await message.answer("⛔ Видаляти адмінів може лише власник (@sviat787).")
-        return
-
-    parts = (message.text or "").split(maxsplit=1)
-    parsed = parse_target(parts[1] if len(parts) > 1 else "")
-    if not parsed:
-        await message.answer("Використання: <code>/deladmin @username</code> або <code>/deladmin 123456789</code>")
-        return
-
-    kind, val = parsed
-    if kind == "id" and val in BOT_DATA["admin_ids"]:
-        BOT_DATA["admin_ids"].remove(val)
-        save_bot_data()
-        await message.answer(f"🗑 ID <code>{val}</code> знято з адмінів.")
-    elif kind == "username" and val in BOT_DATA["admin_usernames"]:
-        BOT_DATA["admin_usernames"].remove(val)
-        save_bot_data()
-        await message.answer(f"🗑 @{html.escape(val)} знято з адмінів.")
-    else:
-        await message.answer("Такого адміна немає в списку.")
-
-
-@dp.message(Command("ban"))
-async def cmd_ban(message: Message) -> None:
-    if get_user_role(message) != "owner":
-        await message.answer("⛔ Банити може лише власник (@sviat787).")
-        return
-
-    parts = (message.text or "").split(maxsplit=1)
-    parsed = parse_target(parts[1] if len(parts)
-    @dp.message(OfferStates.waiting_for_price)
-async def step_price(message: Message, state: FSMContext) -> None:
-    price = (message.text or "").strip()
-    if not price:
-        await message.answer("Вкажи ціну (наприклад: 500):")
-        return
-    await state.update_data(price=price)
-    await state.set_state(OfferStates.waiting_for_currency)
-    await message.answer("Вкажи валюту (наприклад: stars, TON, USDT):")
-
-
-@dp.message(OfferStates.waiting_for_currency)
-async def step_currency(message: Message, state: FSMContext) -> None:
-    currency = (message.text or "").strip()
-    if not currency:
-        await message.answer("Вкажи валюту (наприклад: stars):")
-        return
-    await state.update_data(currency=currency)
-    await state.set_state(OfferStates.waiting_for_lang)
-    await message.answer("Вкажи мову картки (ua / en / ru):")
-
-
-@dp.message(OfferStates.waiting_for_lang)
-async def step_lang(message: Message, state: FSMContext) -> None:
-    lang = normalize_lang(message.text)
-    data = await state.get_data()
-    await state.clear()
-
-    text, keyboard = build_offer_message(
-        nft_url=data["nft_url"],
-        price=data["price"],
-        currency=data["currency"],
-        lang=lang,
-    )
-    await message.answer(text, reply_markup=keyboard, disable_web_page_preview=False)
-
-
-@dp.message(F.text)
-async def handle_text(message: Message, state: FSMContext) -> None:
-    raw = (message.text or "").strip()
-
-    parsed = parse_one_line(raw)
-    if parsed:
-        url, price, currency, lang = parsed
-        await state.clear()
-        text, keyboard = build_offer_message(url, price, currency, lang)
-        await message.answer(text, reply_markup=keyboard, disable_web_page_preview=False)
-        return
-
-    if is_valid_url(raw):
-        await state.update_data(nft_url=raw)
-        await state.set_state(OfferStates.waiting_for_price)
-        await message.answer("Посилання прийняв. Вкажи ціну (наприклад: 500):")
-        return
-
-    await message.answer(
-        "Не розпізнав формат. Напиши:\n"
-        "<code>посилання ціна валюта мова</code>\n"
-        "Наприклад: <code>https://t.me/nft/test 500 stars ua</code>",
-    )
-
-
-async def health_handler(request: web.Request) -> web.Response:
-    return web.Response(text="OK")
-
-
-async def start_web_server() -> None:
-    port = int(os.getenv("PORT", "10000"))
-    app = web.Application()
-    app.router.add_get("/", health_handler)
-    runner = web.AppRunner(app)
-    await runner.setup()
-    site = web.TCPSite(runner, "0.0.0.0", port)
-    await site.start()
-
-
-async def main() -> None:
-    if not BOT_TOKEN:
-        raise RuntimeError("BOT_TOKEN is not set in environment variables")
-    bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode="HTML"))
-    await start_web_server()
-    await dp.start_polling(bot)
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
