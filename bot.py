@@ -29,104 +29,79 @@ STATE_FILE = Path("bot_data.json")
 TEXTS = {
     "ua": {
         "title": "📩 <b>Нова пропозиція покупки (Офер)</b>",
-        "nft": '🖼 <b>NFT:</b> <a href="{url}">Відкрити об\'єкт</a>',
+        "nft": '🖼 <b>NFT:</b> <a href="{url}">Відкрити подарунок</a>',
         "price": "💰 <b>Ціна:</b> <code>{price} {currency}</code>",
         "seller": "🏷 <b>Продавець:</b> {seller}",
-        "status": "📌 <b>Статус:</b> {status}",
-        "hint": "Натисни кнопку нижче, щоб перейти до передачі:",
-        "btn": "Передати NFT",
-        "btn_confirm": "✅ Підтвердити передачу",
-        "btn_cancel": "❌ Скасувати",
-        "btn_open": "🔗 Відкрити NFT",
-        "transfer_started": (
-            "🔄 <b>Передачу NFT ініційовано</b>\n\n"
-            "🆔 Офер: <code>{offer_id}</code>\n"
-            "🖼 Об'єкт: <a href=\"{url}\">Відкрити NFT</a>\n"
-            "💰 Ціна: <code>{price} {currency}</code>\n"
-            "👤 Ініціатор: {actor}\n\n"
-            "Перевірте умови та підтвердьте передачу."
+        "buyer": "🛒 <b>Покупець:</b> {buyer}",
+        "fee_note": "ℹ️ Офіційна комісія передачі подарунка в Telegram — <b>25 ⭐️</b>.",
+        "hint": "Натисни кнопку нижче, щоб відкрити вікно передачі NFT, а після передачі підтвердь отримання коштів у боті:",
+        "btn_transfer": "Передати NFT ↗️",
+        "btn_received": "✅ Я передав NFT (отримати {price} {currency})",
+        "payout_done": (
+            "🎁 <b>{seller} передав(ла) подарунок для {buyer}!</b>\n\n"
+            "🖼 <b>NFT:</b> <a href=\"{url}\">Переглянути подарунок</a>\n"
+            "💸 <b>Нараховано в бота:</b> <code>{price} {currency}</code>\n"
+            "✅ Статус угоди: <b>Виконано</b>"
         ),
-        "transfer_done": (
-            "✅ <b>Передачу NFT підтверджено!</b>\n\n"
-            "🆔 Офер: <code>{offer_id}</code>\n"
-            "🖼 Об'єкт: <a href=\"{url}\">Відкрити NFT</a>\n"
-            "💰 Ціна: <code>{price} {currency}</code>\n"
-            "👤 Підтвердив: {actor}"
-        ),
-        "transfer_cancelled": (
-            "❌ <b>Передачу оферу <code>{offer_id}</code> скасовано.</b>"
-        ),
-        "already_done": "ℹ️ Цей офер уже завершено або оброблено.",
+        "already_done": "ℹ️ За цим офером виплата вже нарахована.",
     },
-    "en": {
+    "eu": {
         "title": "📩 <b>New Purchase Offer</b>",
-        "nft": '🖼 <b>NFT:</b> <a href="{url}">Open item</a>',
+        "nft": '🖼 <b>NFT:</b> <a href="{url}">Open gift</a>',
         "price": "💰 <b>Price:</b> <code>{price} {currency}</code>",
         "seller": "🏷 <b>Seller:</b> {seller}",
-        "status": "📌 <b>Status:</b> {status}",
-        "hint": "Tap the button below to proceed with transfer:",
-        "btn": "Transfer NFT",
-        "btn_confirm": "✅ Confirm Transfer",
-        "btn_cancel": "❌ Cancel",
-        "btn_open": "🔗 Open NFT",
-        "transfer_started": (
-            "🔄 <b>NFT Transfer Initiated</b>\n\n"
-            "🆔 Offer: <code>{offer_id}</code>\n"
-            "🖼 Item: <a href=\"{url}\">Open NFT</a>\n"
-            "💰 Price: <code>{price} {currency}</code>\n"
-            "👤 Actor: {actor}\n\n"
-            "Verify details and confirm the transfer."
+        "buyer": "🛒 <b>Buyer:</b> {buyer}",
+        "fee_note": "ℹ️ Official Telegram gift transfer fee is <b>25 ⭐️</b>.",
+        "hint": "Tap the button below to open the NFT transfer window, then confirm to receive your payout in the bot:",
+        "btn_transfer": "Transfer NFT ↗️",
+        "btn_received": "✅ NFT Transferred (claim {price} {currency})",
+        "payout_done": (
+            "🎁 <b>{seller} transferred the gift to {buyer}!</b>\n\n"
+            "🖼 <b>NFT:</b> <a href=\"{url}\">View gift</a>\n"
+            "💸 <b>Credited in bot:</b> <code>{price} {currency}</code>\n"
+            "✅ Deal status: <b>Completed</b>"
         ),
-        "transfer_done": (
-            "✅ <b>NFT Transfer Confirmed!</b>\n\n"
-            "🆔 Offer: <code>{offer_id}</code>\n"
-            "🖼 Item: <a href=\"{url}\">Open NFT</a>\n"
-            "💰 Price: <code>{price} {currency}</code>\n"
-            "👤 Confirmed by: {actor}"
-        ),
-        "transfer_cancelled": (
-            "❌ <b>Transfer for offer <code>{offer_id}</code> cancelled.</b>"
-        ),
-        "already_done": "ℹ️ This offer is already completed or processed.",
+        "already_done": "ℹ️ Payout for this offer has already been credited.",
     },
     "ru": {
         "title": "📩 <b>Новое предложение покупки (Оффер)</b>",
-        "nft": '🖼 <b>NFT:</b> <a href="{url}">Открыть объект</a>',
+        "nft": '🖼 <b>NFT:</b> <a href="{url}">Открыть подарок</a>',
         "price": "💰 <b>Цена:</b> <code>{price} {currency}</code>",
         "seller": "🏷 <b>Продавец:</b> {seller}",
-        "status": "📌 <b>Статус:</b> {status}",
-        "hint": "Нажми кнопку ниже, чтобы перейти к передаче:",
-        "btn": "Передать NFT",
-        "btn_confirm": "✅ Подтвердить передачу",
-        "btn_cancel": "❌ Отменить",
-        "btn_open": "🔗 Открыть NFT",
-        "transfer_started": (
-            "🔄 <b>Передача NFT инициирована</b>\n\n"
-            "🆔 Оффер: <code>{offer_id}</code>\n"
-            "🖼 Объект: <a href=\"{url}\">Открыть NFT</a>\n"
-            "💰 Цена: <code>{price} {currency}</code>\n"
-            "👤 Инициатор: {actor}\n\n"
-            "Проверьте детали и подтвердите передачу."
+        "buyer": "🛒 <b>Покупатель:</b> {buyer}",
+        "fee_note": "ℹ️ Официальная комиссия передачи подарка в Telegram — <b>25 ⭐️</b>.",
+        "hint": "Нажми кнопку ниже, чтобы открыть окно передачи NFT, а после передачи подтверди получение в боте:",
+        "btn_transfer": "Передать NFT ↗️",
+        "btn_received": "✅ Я передал NFT (получить {price} {currency})",
+        "payout_done": (
+            "🎁 <b>{seller} передал(а) подарок для {buyer}!</b>\n\n"
+            "🖼 <b>NFT:</b> <a href=\"{url}\">Посмотреть подарок</a>\n"
+            "💸 <b>Зачислено в бота:</b> <code>{price} {currency}</code>\n"
+            "✅ Статус сделки: <b>Выполнено</b>"
         ),
-        "transfer_done": (
-            "✅ <b>Передача NFT подтверждена!</b>\n\n"
-            "🆔 Оффер: <code>{offer_id}</code>\n"
-            "🖼 Объект: <a href=\"{url}\">Открыть NFT</a>\n"
-            "💰 Цена: <code>{price} {currency}</code>\n"
-            "👤 Подтвердил: {actor}"
-        ),
-        "transfer_cancelled": (
-            "❌ <b>Передача оффера <code>{offer_id}</code> отменена.</b>"
-        ),
-        "already_done": "ℹ️ Этот оффер уже завершён или обработан.",
+        "already_done": "ℹ️ По этому офферу выплата уже зачислена.",
     },
 }
 
-STATUS_LABELS = {
-    "active": "🟢 Активний",
-    "in_transfer": "🟡 У процесі передачі",
-    "completed": "✅ Передано",
-    "cancelled": "⛔ Скасовано",
+LANG_ALIASES = {
+    "ua": "ua",
+    "uk": "ua",
+    "ukr": "ua",
+    "юа": "ua",
+    "укр": "ua",
+    "українська": "ua",
+    "eu": "eu",
+    "en": "eu",
+    "eng": "eu",
+    "еу": "eu",
+    "ен": "eu",
+    "англ": "eu",
+    "english": "eu",
+    "ru": "ru",
+    "rus": "ru",
+    "ру": "ru",
+    "рус": "ru",
+    "russian": "ru",
 }
 
 
@@ -140,6 +115,20 @@ def parse_target(raw_arg: str) -> tuple[str, int | str] | None:
     if re.match(r"^[a-z0-9_]{3,32}$", clean):
         return ("username", clean)
     return None
+
+
+def normalize_username(raw: str | None) -> str | None:
+    if not raw:
+        return None
+    val = raw.strip()
+    if val in {"-", "none", "нет", "нема"}:
+        return None
+    if val.startswith("https://t.me/") or val.startswith("http://t.me/"):
+        val = val.rstrip("/").split("/")[-1]
+    clean = val.lstrip("@")
+    if re.match(r"^[a-zA-Z0-9_]{3,32}$", clean):
+        return f"@{clean}"
+    return val
 
 
 def load_bot_data() -> dict:
@@ -215,14 +204,6 @@ BOT_DATA = load_bot_data()
 save_bot_data()
 
 
-def format_user_mention(user_id: int | None, username: str | None, name: str | None) -> str:
-    if username:
-        return f"@{html.escape(username.lstrip('@'))}"
-    if user_id:
-        return f'<a href="tg://user?id={user_id}">{html.escape(name or str(user_id))}</a>'
-    return html.escape(name or "Користувач")
-
-
 def track_user(message: Message) -> None:
     user = message.from_user
     if not user:
@@ -232,42 +213,13 @@ def track_user(message: Message) -> None:
         " ".join(x for x in [user.first_name, user.last_name] if x).strip()
         or "Без імені"
     )
-    existing = BOT_DATA["users"].get(uid_str, {})
     BOT_DATA["users"][uid_str] = {
         "id": user.id,
         "username": user.username.lower() if user.username else None,
         "name": full_name,
-        "use_mode": existing.get("use_mode", "seller"),  # "seller" або "buyer"
         "last_seen": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     }
     save_bot_data()
-
-
-def get_use_mode(user_id: int | None) -> str:
-    if not user_id:
-        return "seller"
-    u = BOT_DATA["users"].get(str(user_id), {})
-    mode = u.get("use_mode", "seller")
-    return mode if mode in {"seller", "buyer"} else "seller"
-
-
-def set_use_mode(user_id: int, mode: str) -> None:
-    uid_str = str(user_id)
-    if uid_str not in BOT_DATA["users"]:
-        BOT_DATA["users"][uid_str] = {
-            "id": user_id,
-            "username": None,
-            "name": "Без імені",
-            "use_mode": mode,
-            "last_seen": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        }
-    else:
-        BOT_DATA["users"][uid_str]["use_mode"] = mode
-    save_bot_data()
-
-
-def mode_badge(mode: str) -> str:
-    return "🛍 Юз продавця" if mode == "seller" else "🛒 Юз покупця"
 
 
 def is_banned_user(user_id: int | None, username: str | None) -> bool:
@@ -303,6 +255,8 @@ def role_badge(role: str) -> str:
 class OfferStates(StatesGroup):
     waiting_for_price = State()
     waiting_for_currency = State()
+    waiting_for_seller = State()
+    waiting_for_buyer = State()
     waiting_for_lang = State()
 
 
@@ -313,14 +267,22 @@ def is_valid_url(text: str) -> bool:
 def normalize_lang(raw: str | None) -> str:
     if not raw:
         return "ua"
-    val = raw.strip().lower()
-    if val in {"ua", "uk", "ukr", "укр", "українська"}:
-        return "ua"
-    if val in {"en", "eng", "англ", "english"}:
-        return "en"
-    if val in {"ru", "rus", "рус", "russian"}:
-        return "ru"
-    return "ua"
+    return LANG_ALIASES.get(raw.strip().lower(), "ua")
+
+
+def build_transfer_target_url(nft_url: str, buyer: str | None) -> str:
+    """
+    Повертає посилання для кнопки 'Передати NFT ↗️':
+    - Якщо це посилання на конкретний подарунок t.me/nft/..., відкриває його картку в Telegram
+      (де офіційно натискається 'Передати' за 25 зірок).
+    - Інакше веде на профіль покупця, якщо він вказаний.
+    """
+    clean_nft = nft_url.strip()
+    if "t.me/nft/" in clean_nft:
+        return clean_nft
+    if buyer and buyer.startswith("@"):
+        return f"https://t.me/{buyer.lstrip('@')}"
+    return clean_nft
 
 
 def create_offer(
@@ -328,9 +290,9 @@ def create_offer(
     price: str,
     currency: str,
     lang: str,
-    seller_id: int | None,
-    seller_username: str | None,
-    seller_name: str | None,
+    seller: str | None,
+    buyer: str | None,
+    creator_id: int | None,
 ) -> dict:
     offer_id = uuid.uuid4().hex[:8]
     offer = {
@@ -339,12 +301,9 @@ def create_offer(
         "price": price.strip(),
         "currency": currency.strip(),
         "lang": lang,
-        "seller_id": seller_id,
-        "seller_username": seller_username.lower() if seller_username else None,
-        "seller_name": seller_name or "Продавець",
-        "buyer_id": None,
-        "buyer_username": None,
-        "buyer_name": None,
+        "seller": seller,
+        "buyer": buyer,
+        "creator_id": creator_id,
         "status": "active",
         "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     }
@@ -356,75 +315,87 @@ def create_offer(
 def build_offer_message(offer: dict) -> tuple[str, InlineKeyboardMarkup]:
     lang = offer.get("lang", "ua")
     t = TEXTS.get(lang, TEXTS["ua"])
-    offer_id = offer["id"]
+
     nft_url = offer["nft_url"]
     price = offer["price"]
     currency = offer["currency"]
-    status_text = STATUS_LABELS.get(offer.get("status", "active"), offer.get("status", ""))
-    seller_str = format_user_mention(
-        offer.get("seller_id"),
-        offer.get("seller_username"),
-        offer.get("seller_name"),
-    )
+    seller = offer.get("seller")
+    buyer = offer.get("buyer")
+    offer_id = offer["id"]
+
+    transfer_url = build_transfer_target_url(nft_url, buyer)
+    confirm_btn_text = t["btn_received"].format(price=price, currency=currency)
 
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text=t["btn"], callback_data=f"transfer:{offer_id}")],
-            [InlineKeyboardButton(text=t["btn_open"], url=nft_url)],
-        ]
-    )
-
-    safe_url = html.escape(nft_url, quote=True)
-    safe_price = html.escape(price)
-    safe_currency = html.escape(currency)
-
-    text = (
-        f"{t['title']} <code>#{html.escape(offer_id)}</code>\n\n"
-        f"{t['nft'].format(url=safe_url)}\n"
-        f"{t['price'].format(price=safe_price, currency=safe_currency)}\n"
-        f"{t['seller'].format(seller=seller_str)}\n"
-        f"{t['status'].format(status=html.escape(status_text))}\n\n"
-        f"{t['hint']}"
-    )
-    return text, keyboard
-
-
-def build_transfer_keyboard(offer_id: str, lang: str) -> InlineKeyboardMarkup:
-    t = TEXTS.get(lang, TEXTS["ua"])
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
+            [InlineKeyboardButton(text=t["btn_transfer"], url=transfer_url)],
             [
                 InlineKeyboardButton(
-                    text=t["btn_confirm"], callback_data=f"confirm_transfer:{offer_id}"
-                ),
-                InlineKeyboardButton(
-                    text=t["btn_cancel"], callback_data=f"cancel_transfer:{offer_id}"
-                ),
-            ]
+                    text=confirm_btn_text, callback_data=f"done:{offer_id}"
+                )
+            ],
         ]
     )
 
+    lines = [
+        t["title"],
+        "",
+        t["nft"].format(url=html.escape(nft_url, quote=True)),
+        t["price"].format(
+            price=html.escape(price), currency=html.escape(currency)
+        ),
+    ]
+    if seller:
+        lines.append(t["seller"].format(seller=html.escape(seller)))
+    if buyer:
+        lines.append(t["buyer"].format(buyer=html.escape(buyer)))
 
-def role_switch_keyboard() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                InlineKeyboardButton(text="🛍 Юз продавця", callback_data="mode:seller"),
-                InlineKeyboardButton(text="🛒 Юз покупця", callback_data="mode:buyer"),
-            ]
-        ]
-    )
+    lines.extend(["", t["fee_note"], t["hint"]])
+    return "\n".join(lines), keyboard
 
 
-def parse_one_line(raw: str) -> tuple[str, str, str, str] | None:
+def parse_one_line(raw: str, default_seller: str | None) -> dict | None:
+    """
+    Підтримує формати в один рядок (мова завжди визначається за закінченням рядка: ua / ru / eu):
+    1) посилання ціна валюта [мова]
+    2) посилання ціна валюта @продавець [мова]
+    3) посилання ціна валюта @продавець @покупець [мова]
+    """
     parts = raw.strip().split()
     if len(parts) < 3:
         return None
-    url, price, currency = parts[0], parts[1], parts[2]
+
+    url = parts[0]
     if not is_valid_url(url):
         return None
-    lang = normalize_lang(parts[3] if len(parts) >= 4 else "ua")
-    return url, price, currency, lang
+
+    price = parts[1]
+    currency = parts[2]
+    rest = parts[3:]
+
+    lang = "ua"
+    if rest and rest[-1].lower() in LANG_ALIASES:
+        lang = normalize_lang(rest[-1])
+        rest = rest[:-1]
+
+    seller = default_seller
+    buyer = None
+
+    if len(rest) >= 1:
+        parsed_seller = normalize_username(rest[0])
+        if parsed_seller:
+            seller = parsed_seller
+    if len(rest) >= 2:
+        buyer = normalize_username(rest[1])
+
+    return {
+        "nft_url": url,
+        "price": price,
+        "currency": currency,
+        "seller": seller,
+        "buyer": buyer,
+        "lang": lang,
+    }
 
 
 dp = Dispatcher()
@@ -455,7 +426,6 @@ async def cmd_start(message: Message, state: FSMContext) -> None:
     await state.clear()
     user = message.from_user
     role = get_user_role(user.id if user else None, user.username if user else None)
-    mode = get_use_mode(user.id if user else None)
 
     extra_help = ""
     if role == "owner":
@@ -472,232 +442,67 @@ async def cmd_start(message: Message, state: FSMContext) -> None:
         extra_help = "\n\n• <code>/admins</code> — список адміністрації"
 
     await message.answer(
-        f"Твоя роль: <b>{role_badge(role)}</b>\n"
-        f"Поточний режим: <b>{mode_badge(mode)}</b> (змінити: /role, /seller, /buyer)\n\n"
-        "<b>Як продавець:</b> кидай одним рядком:\n"
-        "<code>посилання ціна валюта мова</code>\n"
-        "Наприклад: <code>https://t.me/nft/example-1 500 stars ua</code>\n"
-        "Або просто кинь посилання — далі запитаю ціну, валюту й мову.\n\n"
-        "<b>Як покупець:</b> переглядай офери (/offers) та натискай <b>«Передати NFT»</b>."
-        f"{extra_help}",
-        reply_markup=role_switch_keyboard(),
+        f"Твоя роль: <b>{role_badge(role)}</b>\n\n"
+        "<b>Кидай одним рядком (мова в кінці: ua / ru / eu):</b>\n"
+        "<code>посилання ціна валюта @продавець @покупець мова</code>\n\n"
+        "Приклади:\n"
+        "• <code>https://t.me/nft/InstantRamen-215050 500 stars @derby @buyer ua</code>\n"
+        "• <code>https://t.me/nft/InstantRamen-215050 15 TON @derby @buyer ru</code>\n"
+        "• <code>https://t.me/nft/InstantRamen-215050 20 USDT @derby @buyer eu</code>\n\n"
+        "Або просто кинь посилання — бот по черзі запитає ціну, валюту, юз продавця, юз покупця та мову."
+        f"{extra_help}"
     )
 
 
-@dp.message(Command("role"))
-async def cmd_role(message: Message) -> None:
-    mode = get_use_mode(message.from_user.id if message.from_user else None)
-    await message.answer(
-        f"Поточний режим: <b>{mode_badge(mode)}</b>\nОбери потрібний юз:",
-        reply_markup=role_switch_keyboard(),
-    )
-
-
-@dp.message(Command("seller"))
-async def cmd_seller(message: Message) -> None:
-    if not message.from_user:
-        return
-    set_use_mode(message.from_user.id, "seller")
-    await message.answer(
-        "🛍 Перемкнуто на <b>юз продавця</b>.\n"
-        "Надішли посилання на NFT або рядок <code>посилання ціна валюта мова</code>, щоб створити офер."
-    )
-
-
-@dp.message(Command("buyer"))
-async def cmd_buyer(message: Message) -> None:
-    if not message.from_user:
-        return
-    set_use_mode(message.from_user.id, "buyer")
-    await message.answer(
-        "🛒 Перемкнуто на <b>юз покупця</b>.\n"
-        "Використовуй <code>/offers</code> для перегляду оферів і натискай <b>«Передати NFT»</b> на потрібній картці."
-    )
-
-
-@dp.message(Command("offers"))
-async def cmd_offers(message: Message) -> None:
-    offers = list(BOT_DATA.get("offers", {}).values())
-    if not offers:
-        await message.answer("Поки що немає створених оферів.")
-        return
-
-    mode = get_use_mode(message.from_user.id if message.from_user else None)
-    uid = message.from_user.id if message.from_user else None
-
-    if mode == "seller" and uid is not None:
-        my_offers = [o for o in offers if o.get("seller_id") == uid]
-        target_offers = my_offers[-15:] if my_offers else offers[-15:]
-        header = (
-            f"🛍 <b>Твої офери продавця ({len(my_offers)}):</b>\n"
-            if my_offers
-            else f"📋 <b>Останні офери ({len(target_offers)}):</b>\n"
-        )
-    else:
-        target_offers = offers[-15:]
-        header = f"🛒 <b>Доступні офери для покупця ({len(target_offers)}):</b>\n"
-
-    lines = [header]
-    for o in reversed(target_offers):
-        st = STATUS_LABELS.get(o.get("status", "active"), o.get("status", ""))
-        lines.append(
-            f"• <code>{html.escape(o['id'])}</code> | "
-            f"<code>{html.escape(o['price'])} {html.escape(o['currency'])}</code> | "
-            f"{html.escape(st)} | "
-            f"<a href=\"{html.escape(o['nft_url'], quote=True)}\">NFT</a>"
-        )
-    await message.answer("\n".join(lines), disable_web_page_preview=True)
-
-
-@dp.callback_query(F.data.startswith("mode:"))
-async def cb_set_mode(callback: CallbackQuery) -> None:
-    if not callback.from_user:
-        return
-    new_mode = callback.data.split(":", 1)[1]
-    if new_mode not in {"seller", "buyer"}:
-        await callback.answer("Невідомий режим", show_alert=True)
-        return
-    set_use_mode(callback.from_user.id, new_mode)
-    await callback.answer(f"Обрано: {mode_badge(new_mode)}")
-    if callback.message:
-        await callback.message.answer(
-            f"Активний режим: <b>{mode_badge(new_mode)}</b>"
-        )
-
-
-@dp.callback_query(F.data.startswith("transfer:"))
-async def cb_transfer_nft(callback: CallbackQuery) -> None:
+@dp.callback_query(F.data.startswith("done:"))
+async def cb_offer_done(callback: CallbackQuery) -> None:
     offer_id = callback.data.split(":", 1)[1]
     offer = BOT_DATA.get("offers", {}).get(offer_id)
     if not offer:
         await callback.answer("Офер не знайдено.", show_alert=True)
         return
-
-    if offer.get("status") == "completed":
-        lang = offer.get("lang", "ua")
-        await callback.answer(TEXTS[lang]["already_done"], show_alert=True)
-        return
-
-    actor = callback.from_user
-    actor_id = actor.id if actor else None
-    actor_uname = actor.username if actor else None
-    actor_name = (
-        " ".join(x for x in [actor.first_name, actor.last_name] if x).strip()
-        if actor
-        else "Користувач"
-    )
-    actor_mode = get_use_mode(actor_id)
-
-    offer["status"] = "in_transfer"
-    if actor_mode == "buyer":
-        offer["buyer_id"] = actor_id
-        offer["buyer_username"] = actor_uname.lower() if actor_uname else None
-        offer["buyer_name"] = actor_name
-    elif offer.get("seller_id") is None:
-        offer["seller_id"] = actor_id
-        offer["seller_username"] = actor_uname.lower() if actor_uname else None
-        offer["seller_name"] = actor_name
-
-    save_bot_data()
 
     lang = offer.get("lang", "ua")
     t = TEXTS.get(lang, TEXTS["ua"])
-    actor_str = format_user_mention(actor_id, actor_uname, actor_name)
-
-    msg_text = t["transfer_started"].format(
-        offer_id=html.escape(offer_id),
-        url=html.escape(offer["nft_url"], quote=True),
-        price=html.escape(offer["price"]),
-        currency=html.escape(offer["currency"]),
-        actor=f"{actor_str} ({html.escape(mode_badge(actor_mode))})",
-    )
-
-    if callback.message:
-        await callback.message.answer(
-            msg_text,
-            reply_markup=build_transfer_keyboard(offer_id, lang),
-            disable_web_page_preview=False,
-        )
-
-    seller_id = offer.get("seller_id")
-    if seller_id and seller_id != actor_id:
-        try:
-            await callback.bot.send_message(
-                seller_id,
-                f"🔔 Покупець {actor_str} натиснув <b>«Передати NFT»</b> за офером <code>{html.escape(offer_id)}</code>.",
-            )
-        except Exception:
-            pass
-
-    await callback.answer("Передачу NFT запущено!")
-
-
-@dp.callback_query(F.data.startswith("confirm_transfer:"))
-async def cb_confirm_transfer(callback: CallbackQuery) -> None:
-    offer_id = callback.data.split(":", 1)[1]
-    offer = BOT_DATA.get("offers", {}).get(offer_id)
-    if not offer:
-        await callback.answer("Офер не знайдено.", show_alert=True)
-        return
 
     if offer.get("status") == "completed":
-        lang = offer.get("lang", "ua")
-        await callback.answer(TEXTS[lang]["already_done"], show_alert=True)
+        await callback.answer(t["already_done"], show_alert=True)
         return
 
     offer["status"] = "completed"
     save_bot_data()
 
     actor = callback.from_user
-    actor_str = format_user_mention(
-        actor.id if actor else None,
-        actor.username if actor else None,
-        " ".join(x for x in [actor.first_name, actor.last_name] if x).strip()
-        if actor
-        else "Користувач",
+    actor_tag = (
+        f"@{actor.username}"
+        if (actor and actor.username)
+        else (actor.first_name if actor else "Продавець")
     )
+    seller_display = offer.get("seller") or actor_tag
+    buyer_display = offer.get("buyer") or actor_tag
 
-    lang = offer.get("lang", "ua")
-    t = TEXTS.get(lang, TEXTS["ua"])
-    done_text = t["transfer_done"].format(
-        offer_id=html.escape(offer_id),
+    done_text = t["payout_done"].format(
+        seller=html.escape(seller_display),
+        buyer=html.escape(buyer_display),
         url=html.escape(offer["nft_url"], quote=True),
         price=html.escape(offer["price"]),
         currency=html.escape(offer["currency"]),
-        actor=actor_str,
     )
 
     if callback.message:
-        await callback.message.edit_text(done_text, disable_web_page_preview=False)
+        await callback.message.answer(done_text, disable_web_page_preview=False)
 
-    for target_id in {offer.get("seller_id"), offer.get("buyer_id")}:
-        if target_id and (not actor or target_id != actor.id):
-            try:
-                await callback.bot.send_message(target_id, done_text)
-            except Exception:
-                pass
+    creator_id = offer.get("creator_id")
+    if creator_id and (not actor or creator_id != actor.id):
+        try:
+            await callback.bot.send_message(creator_id, done_text)
+        except Exception:
+            pass
 
-    await callback.answer("Передачу підтверджено!")
-
-
-@dp.callback_query(F.data.startswith("cancel_transfer:"))
-async def cb_cancel_transfer(callback: CallbackQuery) -> None:
-    offer_id = callback.data.split(":", 1)[1]
-    offer = BOT_DATA.get("offers", {}).get(offer_id)
-    if not offer:
-        await callback.answer("Офер не знайдено.", show_alert=True)
-        return
-
-    offer["status"] = "cancelled"
-    save_bot_data()
-
-    lang = offer.get("lang", "ua")
-    t = TEXTS.get(lang, TEXTS["ua"])
-    cancel_text = t["transfer_cancelled"].format(offer_id=html.escape(offer_id))
-
-    if callback.message:
-        await callback.message.edit_text(cancel_text)
-    await callback.answer("Скасовано")
+    await callback.answer(
+        f"✅ {offer['price']} {offer['currency']} нараховано в бота!",
+        show_alert=True,
+    )
 
 
 @dp.message(Command("admins"))
@@ -734,14 +539,13 @@ async def cmd_users(message: Message) -> None:
         uname = u.get("username")
         name = html.escape(str(u.get("name") or "Без імені"))
         seen = html.escape(str(u.get("last_seen") or ""))
-        umode = mode_badge(u.get("use_mode", "seller"))
         banned_flag = uid in BOT_DATA["banned_ids"] or (
             bool(uname) and uname in BOT_DATA["banned_usernames"]
         )
         status = "🚫 BANNED" if banned_flag else "✅ активний"
         u_tag = f"@{html.escape(uname)}" if uname else "без @username"
         lines.append(
-            f"• <code>{uid}</code> | {u_tag} | {name} | {umode} — <b>{status}</b> ({seen})"
+            f"• <code>{uid}</code> | {u_tag} | {name} — <b>{status}</b> ({seen})"
         )
 
     await message.answer("\n".join(lines))
@@ -881,7 +685,7 @@ async def step_price(message: Message, state: FSMContext) -> None:
         return
     await state.update_data(price=price)
     await state.set_state(OfferStates.waiting_for_currency)
-    await message.answer("Вкажи валюту (наприклад: stars, TON, USDT):")
+    await message.answer("Вкажи валюту (наприклад: stars, TON, GRAM):")
 
 
 @dp.message(OfferStates.waiting_for_currency)
@@ -891,8 +695,24 @@ async def step_currency(message: Message, state: FSMContext) -> None:
         await message.answer("Вкажи валюту (наприклад: stars):")
         return
     await state.update_data(currency=currency)
+    await state.set_state(OfferStates.waiting_for_seller)
+    await message.answer("Вкажи юз продавця (@username або <code>-</code> щоб пропустити):")
+
+
+@dp.message(OfferStates.waiting_for_seller)
+async def step_seller(message: Message, state: FSMContext) -> None:
+    seller = normalize_username(message.text)
+    await state.update_data(seller=seller)
+    await state.set_state(OfferStates.waiting_for_buyer)
+    await message.answer("Вкажи юз покупця (@username або <code>-</code> щоб пропустити):")
+
+
+@dp.message(OfferStates.waiting_for_buyer)
+async def step_buyer(message: Message, state: FSMContext) -> None:
+    buyer = normalize_username(message.text)
+    await state.update_data(buyer=buyer)
     await state.set_state(OfferStates.waiting_for_lang)
-    await message.answer("Вкажи мову картки (ua / en / ru):")
+    await message.answer("Вкажи мову картки (<code>ua</code> / <code>ru</code> / <code>eu</code>):")
 
 
 @dp.message(OfferStates.waiting_for_lang)
@@ -902,16 +722,15 @@ async def step_lang(message: Message, state: FSMContext) -> None:
     await state.clear()
 
     u = message.from_user
+    default_seller = f"@{u.username}" if (u and u.username) else None
     offer = create_offer(
         nft_url=data["nft_url"],
         price=data["price"],
         currency=data["currency"],
         lang=lang,
-        seller_id=u.id if u else None,
-        seller_username=u.username if u else None,
-        seller_name=" ".join(x for x in [u.first_name, u.last_name] if x).strip()
-        if u
-        else "Продавець",
+        seller=data.get("seller") or default_seller,
+        buyer=data.get("buyer"),
+        creator_id=u.id if u else None,
     )
     text, keyboard = build_offer_message(offer)
     await message.answer(text, reply_markup=keyboard, disable_web_page_preview=False)
@@ -921,22 +740,19 @@ async def step_lang(message: Message, state: FSMContext) -> None:
 async def handle_text(message: Message, state: FSMContext) -> None:
     raw = (message.text or "").strip()
     u = message.from_user
-    mode = get_use_mode(u.id if u else None)
+    default_seller = f"@{u.username}" if (u and u.username) else None
 
-    parsed = parse_one_line(raw)
+    parsed = parse_one_line(raw, default_seller=default_seller)
     if parsed:
-        url, price, currency, lang = parsed
         await state.clear()
         offer = create_offer(
-            nft_url=url,
-            price=price,
-            currency=currency,
-            lang=lang,
-            seller_id=u.id if u else None,
-            seller_username=u.username if u else None,
-            seller_name=" ".join(x for x in [u.first_name, u.last_name] if x).strip()
-            if u
-            else "Продавець",
+            nft_url=parsed["nft_url"],
+            price=parsed["price"],
+            currency=parsed["currency"],
+            lang=parsed["lang"],
+            seller=parsed["seller"],
+            buyer=parsed["buyer"],
+            creator_id=u.id if u else None,
         )
         text, keyboard = build_offer_message(offer)
         await message.answer(text, reply_markup=keyboard, disable_web_page_preview=False)
@@ -948,17 +764,12 @@ async def handle_text(message: Message, state: FSMContext) -> None:
         await message.answer("Посилання прийняв. Вкажи ціну (наприклад: 500):")
         return
 
-    if mode == "buyer":
-        await message.answer(
-            "Ти зараз у <b>юзі покупця</b>. Використай <code>/offers</code> для списку оферів або натисни <b>«Передати NFT»</b> на картці оферу.\n"
-            "Щоб створити офер як продавець, напиши <code>посилання ціна валюта мова</code> або перемкни режим через <code>/seller</code>."
-        )
-        return
-
     await message.answer(
-        "Не розпізнав формат. Напиши:\n"
-        "<code>посилання ціна валюта мова</code>\n"
-        "Наприклад: <code>https://t.me/nft/test 500 stars ua</code>",
+        "Не розпізнав формат. Напиши в один рядок:\n"
+        "<code>посилання ціна валюта @продавець @покупець мова</code>\n\n"
+        "Наприклад:\n"
+        "<code>https://t.me/nft/InstantRamen-215050 500 stars @derby @buyer ru</code>\n"
+        "Закінчення мови: <code>ua</code> (укр), <code>ru</code> (рос), <code>eu</code> (англ)."
     )
 
 
