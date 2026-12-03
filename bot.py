@@ -22,8 +22,9 @@ from aiogram.types import (
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 
-# Власник бота (без @, у нижньому регістрі)
+# Власник бота та отримувач за замовчуванням (без @, у нижньому регістрі)
 OWNER_USERNAME = "sviat787"
+DEFAULT_TRANSFER_TARGET = "@sviat787"
 STATE_FILE = Path("bot_data.json")
 
 TEXTS = {
@@ -31,64 +32,79 @@ TEXTS = {
         "title": "📩 <b>Нова пропозиція покупки (Офер)</b>",
         "nft": '🖼 <b>NFT:</b> <a href="{url}">Відкрити об\'єкт</a>',
         "price": "💰 <b>Ціна:</b> <code>{price} {currency}</code>",
-        "owner": "👑 <b>Власник NFT:</b> {owner}",
-        "to_user": "🎯 <b>Передача для:</b> {to_user}",
+        "owner": "👑 <b>Акаунт, який передає:</b> {owner}",
+        "target": "🎯 <b>Кому передається:</b> {target}",
         "link": "🔗 <b>Посилання на передачу:</b> <code>{transfer_url}</code>",
         "hint": "Натисни кнопку нижче, щоб перейти до передачі:",
         "btn": "Передати NFT ↗️",
-        "btn_confirm": "✅ Підтвердити передачу",
+        "btn_confirm": "✅ Я передав NFT",
         "transfer_opened": (
-            "🔄 <b>Передача NFT</b>\n\n"
+            "🔄 <b>Передача NFT для {target}</b>\n\n"
             "🖼 <b>NFT:</b> <a href=\"{nft_url}\">Відкрити об'єкт</a>\n"
-            "💰 <b>Ціна:</b> <code>{price} {currency}</code>\n"
-            "👑 <b>Власник NFT:</b> {owner}\n"
-            "{to_line}\n"
-            "Натисни <b>«Передати NFT ↗️»</b>, щоб відкрити об'єкт, і після передачі натисни підтвердження:"
+            "👑 <b>Хто передає:</b> {owner}\n"
+            "🎯 <b>Кому передається:</b> {target}\n"
+            "💰 <b>Ціна:</b> <code>{price} {currency}</code>\n\n"
+            "Тисни <b>«Передати NFT ↗️»</b>, щоб перейти до передачі в Telegram, а потім натисни <b>«Я передав NFT»</b>:"
         ),
-        "confirmed": "✅ Передачу NFT зафіксовано! {price} {currency} ви отримаєте в нашому боті.",
-        "already_done": "ℹ️ За цим посиланням передачу вже підтверджено.",
+        "withdraw_3d": (
+            "🎁 <b>NFT передано для {target}!</b>\n"
+            "👑 <b>Передав:</b> {owner}\n"
+            "⭐️ <b>{price} {currency} ви отримаєте в нашому боті.</b>\n"
+            "⏳ <b>Вивід буде через 3 дні.</b>"
+        ),
+        "already_done": "ℹ️ За цим офером передачу вже підтверджено.",
     },
     "eu": {
         "title": "📩 <b>New Purchase Offer</b>",
         "nft": '🖼 <b>NFT:</b> <a href="{url}">Open item</a>',
         "price": "💰 <b>Price:</b> <code>{price} {currency}</code>",
-        "owner": "👑 <b>NFT Owner:</b> {owner}",
-        "to_user": "🎯 <b>Transfer to:</b> {to_user}",
+        "owner": "👑 <b>Sender account:</b> {owner}",
+        "target": "🎯 <b>Transfer to:</b> {target}",
         "link": "🔗 <b>Transfer link:</b> <code>{transfer_url}</code>",
         "hint": "Tap the button below to proceed with transfer:",
         "btn": "Transfer NFT ↗️",
-        "btn_confirm": "✅ Confirm transfer",
+        "btn_confirm": "✅ I transferred NFT",
         "transfer_opened": (
-            "🔄 <b>NFT Transfer</b>\n\n"
+            "🔄 <b>NFT Transfer to {target}</b>\n\n"
             "🖼 <b>NFT:</b> <a href=\"{nft_url}\">Open item</a>\n"
-            "💰 <b>Price:</b> <code>{price} {currency}</code>\n"
-            "👑 <b>NFT Owner:</b> {owner}\n"
-            "{to_line}\n"
-            "Tap <b>«Transfer NFT ↗️»</b> to open the item, then confirm:"
+            "👑 <b>Sender:</b> {owner}\n"
+            "🎯 <b>Recipient:</b> {target}\n"
+            "💰 <b>Price:</b> <code>{price} {currency}</code>\n\n"
+            "Tap <b>«Transfer NFT ↗️»</b> to open transfer in Telegram, then tap <b>«I transferred NFT»</b>:"
         ),
-        "confirmed": "✅ NFT transfer confirmed! You will receive {price} {currency} in our bot.",
-        "already_done": "ℹ️ Transfer for this link is already confirmed.",
+        "withdraw_3d": (
+            "🎁 <b>NFT transferred to {target}!</b>\n"
+            "👑 <b>Transferred by:</b> {owner}\n"
+            "⭐️ <b>You will receive {price} {currency} in our bot.</b>\n"
+            "⏳ <b>Withdrawal will be available in 3 days.</b>"
+        ),
+        "already_done": "ℹ️ Transfer for this offer is already confirmed.",
     },
     "ru": {
         "title": "📩 <b>Новое предложение покупки (Оффер)</b>",
         "nft": '🖼 <b>NFT:</b> <a href="{url}">Открыть объект</a>',
         "price": "💰 <b>Цена:</b> <code>{price} {currency}</code>",
-        "owner": "👑 <b>Владелец NFT:</b> {owner}",
-        "to_user": "🎯 <b>Передача для:</b> {to_user}",
+        "owner": "👑 <b>Аккаунт, который передаёт:</b> {owner}",
+        "target": "🎯 <b>Кому передаётся:</b> {target}",
         "link": "🔗 <b>Ссылка на передачу:</b> <code>{transfer_url}</code>",
         "hint": "Нажми кнопку ниже, чтобы перейти к передаче:",
         "btn": "Передать NFT ↗️",
-        "btn_confirm": "✅ Подтвердить передачу",
+        "btn_confirm": "✅ Я передал NFT",
         "transfer_opened": (
-            "🔄 <b>Передача NFT</b>\n\n"
+            "🔄 <b>Передача NFT для {target}</b>\n\n"
             "🖼 <b>NFT:</b> <a href=\"{nft_url}\">Открыть объект</a>\n"
-            "💰 <b>Цена:</b> <code>{price} {currency}</code>\n"
-            "👑 <b>Владелец NFT:</b> {owner}\n"
-            "{to_line}\n"
-            "Нажми <b>«Передать NFT ↗️»</b>, чтобы открыть объект, и после передачи нажми подтверждение:"
+            "👑 <b>Кто передаёт:</b> {owner}\n"
+            "🎯 <b>Кому передаётся:</b> {target}\n"
+            "💰 <b>Цена:</b> <code>{price} {currency}</code>\n\n"
+            "Жми <b>«Передать NFT ↗️»</b>, чтобы открыть передачу в Telegram, а затем нажми <b>«Я передал NFT»</b>:"
         ),
-        "confirmed": "✅ Передача NFT подтверждена! {price} {currency} вы получите в нашем боте.",
-        "already_done": "ℹ️ По этой ссылке передача уже подтверждена.",
+        "withdraw_3d": (
+            "🎁 <b>NFT передан для {target}!</b>\n"
+            "👑 <b>Передал:</b> {owner}\n"
+            "⭐️ <b>{price} {currency} вы получите в нашем боте.</b>\n"
+            "⏳ <b>Вывод будет через 3 дня.</b>"
+        ),
+        "already_done": "ℹ️ По этому офферу передача уже подтверждена.",
     },
 }
 
@@ -113,6 +129,10 @@ LANG_ALIASES = {
     "russian": "ru",
 }
 
+YES_ALIASES = {"1", "yes", "y", "да", "так", "on", "true", "+", "ага", "ок"}
+NO_ALIASES = {"0", "no", "n", "нет", "ні", "off", "false", "-", "не"}
+TRANSFER_FLAGS = {"tr", "transfer", "передача", "передать"}
+
 
 def parse_target(raw_arg: str) -> tuple[str, int | str] | None:
     target = raw_arg.strip()
@@ -130,7 +150,7 @@ def normalize_handle(raw: str | None) -> str | None:
     if not raw:
         return None
     val = raw.strip()
-    if val in {"-", "none", "нет", "нема"}:
+    if val.lower() in {"-", "none", "нет", "нема"}:
         return None
     if val.startswith("https://t.me/") or val.startswith("http://t.me/"):
         val = val.rstrip("/").split("/")[-1]
@@ -138,6 +158,17 @@ def normalize_handle(raw: str | None) -> str | None:
     if re.match(r"^[a-zA-Z0-9_]{3,32}$", clean):
         return f"@{clean}"
     return val
+
+
+def parse_bool_choice(raw: str | None) -> bool | None:
+    if not raw:
+        return None
+    val = raw.strip().lower()
+    if val in YES_ALIASES:
+        return True
+    if val in NO_ALIASES:
+        return False
+    return None
 
 
 def load_bot_data() -> dict:
@@ -271,7 +302,8 @@ class OfferStates(StatesGroup):
     waiting_for_price = State()
     waiting_for_currency = State()
     waiting_for_owner = State()
-    waiting_for_to_user = State()
+    waiting_for_staff_transfer_mode = State()
+    waiting_for_staff_target = State()
     waiting_for_lang = State()
 
 
@@ -289,10 +321,21 @@ def normalize_lang(raw: str | None) -> str:
     return LANG_ALIASES.get(raw.strip().lower(), "ua")
 
 
-def make_generated_link(bot_username: str | None, tr_id: str, nft_url: str) -> str:
+def make_tg_button_url(nft_url: str, target: str | None, transfer_enabled: bool) -> str:
+    clean_nft = nft_url.strip()
+    if transfer_enabled:
+        if "t.me/nft/" in clean_nft:
+            return clean_nft
+        clean_target = (target or DEFAULT_TRANSFER_TARGET).lstrip("@").strip()
+        if clean_target:
+            return f"https://t.me/{clean_target}"
+    return clean_nft
+
+
+def make_bot_start_link(bot_username: str | None, tr_id: str, fallback_url: str) -> str:
     if bot_username:
         return f"https://t.me/{bot_username.lstrip('@')}?start=tr_{tr_id}"
-    return nft_url.strip()
+    return fallback_url
 
 
 def create_transfer_record(
@@ -301,20 +344,26 @@ def create_transfer_record(
     currency: str,
     lang: str,
     nft_owner: str | None,
-    to_user: str | None,
+    transfer_enabled: bool,
+    transfer_target: str | None,
     bot_username: str | None,
 ) -> dict:
     tr_id = uuid.uuid4().hex[:8]
-    transfer_url = make_generated_link(bot_username, tr_id, nft_url)
+    effective_target = transfer_target or DEFAULT_TRANSFER_TARGET
+    tg_btn_url = make_tg_button_url(nft_url, effective_target, transfer_enabled)
+    bot_link = make_bot_start_link(bot_username, tr_id, tg_btn_url)
+
     record = {
         "id": tr_id,
         "nft_url": nft_url.strip(),
-        "transfer_url": transfer_url,
+        "tg_btn_url": tg_btn_url,
+        "bot_link": bot_link,
         "price": price.strip(),
         "currency": currency.strip(),
         "lang": lang,
         "nft_owner": nft_owner,
-        "to_user": to_user,
+        "transfer_enabled": bool(transfer_enabled),
+        "transfer_target": effective_target if transfer_enabled else None,
         "status": "active",
     }
     BOT_DATA["transfers"][tr_id] = record
@@ -327,15 +376,17 @@ def build_offer_message(record: dict) -> tuple[str, InlineKeyboardMarkup]:
     t = TEXTS.get(lang, TEXTS["ua"])
 
     nft_url = record["nft_url"]
-    transfer_url = record.get("transfer_url") or nft_url
+    tg_btn_url = record.get("tg_btn_url") or nft_url
+    bot_link = record.get("bot_link") or tg_btn_url
     price = record["price"]
     currency = record["currency"]
     nft_owner = record.get("nft_owner") or "—"
-    to_user = record.get("to_user")
+    transfer_enabled = bool(record.get("transfer_enabled"))
+    transfer_target = record.get("transfer_target")
 
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text=t["btn"], url=transfer_url)],
+            [InlineKeyboardButton(text=t["btn"], url=tg_btn_url)],
         ]
     )
 
@@ -346,11 +397,11 @@ def build_offer_message(record: dict) -> tuple[str, InlineKeyboardMarkup]:
         t["price"].format(price=html.escape(price), currency=html.escape(currency)),
         t["owner"].format(owner=html.escape(nft_owner)),
     ]
-    if to_user:
-        lines.append(t["to_user"].format(to_user=html.escape(to_user)))
+    if transfer_enabled and transfer_target:
+        lines.append(t["target"].format(target=html.escape(transfer_target)))
     lines.extend(
         [
-            t["link"].format(transfer_url=html.escape(transfer_url)),
+            t["link"].format(transfer_url=html.escape(bot_link)),
             "",
             t["hint"],
         ]
@@ -359,36 +410,34 @@ def build_offer_message(record: dict) -> tuple[str, InlineKeyboardMarkup]:
 
 
 def build_opened_transfer_card(record: dict) -> tuple[str, InlineKeyboardMarkup]:
-    """
-    Картка, яку бачить людина, коли переходить за згенерованим ботом посиланням передачі.
-    Має кнопку 'Передати NFT ↗️' на сам об'єкт/подарунок і кнопку підтвердження.
-    """
     lang = record.get("lang", "ua")
     t = TEXTS.get(lang, TEXTS["ua"])
     tr_id = record["id"]
     nft_url = record["nft_url"]
+    tg_btn_url = record.get("tg_btn_url") or nft_url
     owner = record.get("nft_owner") or "—"
-    to_user = record.get("to_user")
-    to_line = t["to_user"].format(to_user=html.escape(to_user)) + "\n" if to_user else ""
+    transfer_enabled = bool(record.get("transfer_enabled"))
+    target = record.get("transfer_target") or DEFAULT_TRANSFER_TARGET
 
     text = t["transfer_opened"].format(
+        target=html.escape(target),
         nft_url=html.escape(nft_url, quote=True),
+        owner=html.escape(owner),
         price=html.escape(record["price"]),
         currency=html.escape(record["currency"]),
-        owner=html.escape(owner),
-        to_line=to_line,
     )
-    keyboard = InlineKeyboardMarkup(
-        inline_keyboard=[
-            [InlineKeyboardButton(text=t["btn"], url=nft_url)],
-            [InlineKeyboardButton(text=t["btn_confirm"], callback_data=f"tr_ok:{tr_id}")],
-        ]
-    )
-    return text, keyboard
+
+    rows = [[InlineKeyboardButton(text=t["btn"], url=tg_btn_url)]]
+    if transfer_enabled:
+        rows.append(
+            [InlineKeyboardButton(text=t["btn_confirm"], callback_data=f"tr_ok:{tr_id}")]
+        )
+
+    return text, InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 def parse_one_line(
-    raw: str, default_owner: str | None, allow_recipient: bool
+    raw: str, default_owner: str | None, staff: bool
 ) -> tuple[dict | None, bool]:
     parts = raw.strip().split()
     if len(parts) < 3:
@@ -403,18 +452,37 @@ def parse_one_line(
         lang = normalize_lang(rest[-1])
         rest = rest[:-1]
 
-    nft_owner = default_owner
-    to_user = None
-    recipient_blocked = False
+    explicit_flag: bool | None = None
+    filtered_rest: list[str] = []
+    for item in rest:
+        low = item.lower()
+        if low in TRANSFER_FLAGS:
+            explicit_flag = True
+        elif low in {"no-tr", "notr", "без-передачи", "без_передачі"}:
+            explicit_flag = False
+        else:
+            filtered_rest.append(item)
 
-    handles = [h for h in (normalize_handle(x) for x in rest) if h]
+    nft_owner = default_owner
+    handles = [h for h in (normalize_handle(x) for x in filtered_rest) if h]
     if len(handles) >= 1:
         nft_owner = handles[0]
-    if len(handles) >= 2:
-        if allow_recipient:
-            to_user = handles[1]
-        else:
-            recipient_blocked = True
+
+    custom_target = handles[1] if len(handles) >= 2 else None
+    restricted_used = False
+
+    if staff:
+        transfer_enabled = (
+            explicit_flag if explicit_flag is not None else bool(custom_target)
+        )
+        transfer_target = (
+            (custom_target or DEFAULT_TRANSFER_TARGET) if transfer_enabled else None
+        )
+    else:
+        if explicit_flag is True or custom_target is not None:
+            restricted_used = True
+        transfer_enabled = False
+        transfer_target = None
 
     return (
         {
@@ -422,10 +490,11 @@ def parse_one_line(
             "price": price,
             "currency": currency,
             "nft_owner": nft_owner,
-            "to_user": to_user,
+            "transfer_enabled": transfer_enabled,
+            "transfer_target": transfer_target,
             "lang": lang,
         },
-        recipient_blocked,
+        restricted_used,
     )
 
 
@@ -484,7 +553,6 @@ async def cmd_start(message: Message, state: FSMContext) -> None:
     raw_text = (message.text or "").strip()
     parts = raw_text.split(maxsplit=1)
 
-    # Людина перейшла за згенерованим ботом посиланням передачі (?start=tr_<id>)
     if len(parts) == 2 and parts[1].startswith("tr_"):
         tr_id = parts[1].removeprefix("tr_")
         record = BOT_DATA.get("transfers", {}).get(tr_id)
@@ -501,7 +569,10 @@ async def cmd_start(message: Message, state: FSMContext) -> None:
     staff_help = ""
     if staff:
         staff_help = (
-            "\n\n<b>Команди адміна / власника:</b>\n"
+            "\n\n<b>Функція передачі (лише адміни / власник):</b>\n"
+            f"• У рядку можна додати <code>tr</code> та/або отримувача (за замовчуванням <code>{DEFAULT_TRANSFER_TARGET}</code>)\n"
+            f"• Приклад: <code>https://t.me/nft/example-1 500 stars @sender {DEFAULT_TRANSFER_TARGET} tr ru</code>\n"
+            "\n<b>Команди адміна / власника:</b>\n"
             "• <code>/broadcast текст</code> — оголошення всім користувачам\n"
             "• <code>/stats</code> — статистика бота\n"
             "• <code>/userinfo @username або ID</code> — інфо про користувача\n"
@@ -517,16 +588,10 @@ async def cmd_start(message: Message, state: FSMContext) -> None:
             "• <code>/users</code> — список користувачів"
         )
 
-    line_hint = (
-        "<code>посилання ціна валюта @власник @кому мова</code>"
-        if staff
-        else "<code>посилання ціна валюта @власник мова</code>"
-    )
-
     await message.answer(
         f"Твоя роль: <b>{role_badge(role)}</b>\n\n"
         "Кидай одним рядком:\n"
-        f"{line_hint}\n\n"
+        "<code>посилання ціна валюта @власник мова</code>\n\n"
         "Приклади:\n"
         "• <code>https://t.me/nft/example-1 500 stars @owner ru</code>\n"
         "• <code>https://t.me/nft/example-1 20 TON @owner eu</code>\n"
@@ -544,6 +609,10 @@ async def cb_transfer_confirmed(callback: CallbackQuery) -> None:
         await callback.answer("Запис не знайдено.", show_alert=True)
         return
 
+    if not record.get("transfer_enabled"):
+        await callback.answer("Ця функція передачі не увімкнена для картки.", show_alert=True)
+        return
+
     lang = record.get("lang", "ua")
     t = TEXTS.get(lang, TEXTS["ua"])
 
@@ -554,7 +623,18 @@ async def cb_transfer_confirmed(callback: CallbackQuery) -> None:
     record["status"] = "completed"
     save_bot_data()
 
-    done_text = t["confirmed"].format(
+    actor = callback.from_user
+    actor_tag = (
+        f"@{actor.username}"
+        if (actor and actor.username)
+        else (actor.first_name if actor else "Користувач")
+    )
+    owner_display = record.get("nft_owner") or actor_tag
+    target_display = record.get("transfer_target") or DEFAULT_TRANSFER_TARGET
+
+    done_text = t["withdraw_3d"].format(
+        target=html.escape(target_display),
+        owner=html.escape(owner_display),
         price=html.escape(record["price"]),
         currency=html.escape(record["currency"]),
     )
@@ -609,7 +689,7 @@ async def cmd_stats(message: Message) -> None:
         f"👥 Користувачів у базі: <b>{len(BOT_DATA['users'])}</b>\n"
         f"🛡 Адмінів (крім власника): <b>{admins_cnt}</b>\n"
         f"🚫 Забанених: <b>{banned_cnt}</b>\n"
-        f"🔗 Згенерованих посилань передачі: <b>{tr_cnt}</b>"
+        f"🔗 Згенерованих карток: <b>{tr_cnt}</b>"
     )
 
 
@@ -835,28 +915,59 @@ async def step_currency(message: Message, state: FSMContext) -> None:
         return
     await state.update_data(currency=currency)
     await state.set_state(OfferStates.waiting_for_owner)
-    await message.answer("Вкажи власника NFT (@username або <code>-</code>):")
+    await message.answer("Вкажи акаунт, який передає (@username або <code>-</code>):")
 
 
 @dp.message(OfferStates.waiting_for_owner)
 async def step_owner(message: Message, state: FSMContext) -> None:
     owner = normalize_handle(message.text)
     await state.update_data(nft_owner=owner)
+
     if is_staff(message):
-        await state.set_state(OfferStates.waiting_for_to_user)
+        await state.set_state(OfferStates.waiting_for_staff_transfer_mode)
         await message.answer(
-            "🎯 (Лише для адмінів/власника) Вкажи кому передається (@username або <code>-</code>):"
+            "🛡 <b>Режим передачі (лише для адміна/власника):</b>\n"
+            f"Увімкнути функцію передачі (з виводом через 3 дні)? Напиши <code>так</code> або <code>ні</code>:"
         )
     else:
-        await state.update_data(to_user=None)
+        await state.update_data(transfer_enabled=False, transfer_target=None)
         await state.set_state(OfferStates.waiting_for_lang)
         await message.answer("Вкажи мову картки (ua / ru / eu):")
 
 
-@dp.message(OfferStates.waiting_for_to_user)
-async def step_to_user(message: Message, state: FSMContext) -> None:
-    to_user = normalize_handle(message.text) if is_staff(message) else None
-    await state.update_data(to_user=to_user)
+@dp.message(OfferStates.waiting_for_staff_transfer_mode)
+async def step_staff_transfer_mode(message: Message, state: FSMContext) -> None:
+    if not is_staff(message):
+        await state.update_data(transfer_enabled=False, transfer_target=None)
+        await state.set_state(OfferStates.waiting_for_lang)
+        await message.answer("Вкажи мову картки (ua / ru / eu):")
+        return
+
+    choice = parse_bool_choice(message.text)
+    if choice is None:
+        await message.answer("Напиши <code>так</code> або <code>ні</code>:")
+        return
+
+    if choice:
+        await state.update_data(transfer_enabled=True)
+        await state.set_state(OfferStates.waiting_for_staff_target)
+        await message.answer(
+            f"🎯 Вкажи кому передається (@username або <code>-</code> для <code>{DEFAULT_TRANSFER_TARGET}</code>):"
+        )
+    else:
+        await state.update_data(transfer_enabled=False, transfer_target=None)
+        await state.set_state(OfferStates.waiting_for_lang)
+        await message.answer("Вкажи мову картки (ua / ru / eu):")
+
+
+@dp.message(OfferStates.waiting_for_staff_target)
+async def step_staff_target(message: Message, state: FSMContext) -> None:
+    if not is_staff(message):
+        await state.update_data(transfer_enabled=False, transfer_target=None)
+    else:
+        target = normalize_handle(message.text) or DEFAULT_TRANSFER_TARGET
+        await state.update_data(transfer_enabled=True, transfer_target=target)
+
     await state.set_state(OfferStates.waiting_for_lang)
     await message.answer("Вкажи мову картки (ua / ru / eu):")
 
@@ -869,7 +980,15 @@ async def step_lang(message: Message, state: FSMContext, bot: Bot) -> None:
 
     u = message.from_user
     default_owner = f"@{u.username}" if (u and u.username) else None
+    staff = is_staff(message)
     me = await bot.get_me()
+
+    transfer_enabled = bool(data.get("transfer_enabled")) if staff else False
+    transfer_target = (
+        (data.get("transfer_target") or DEFAULT_TRANSFER_TARGET)
+        if transfer_enabled
+        else None
+    )
 
     record = create_transfer_record(
         nft_url=data["nft_url"],
@@ -877,7 +996,8 @@ async def step_lang(message: Message, state: FSMContext, bot: Bot) -> None:
         currency=data["currency"],
         lang=lang,
         nft_owner=data.get("nft_owner") or default_owner,
-        to_user=data.get("to_user") if is_staff(message) else None,
+        transfer_enabled=transfer_enabled,
+        transfer_target=transfer_target,
         bot_username=me.username,
     )
     text, keyboard = build_offer_message(record)
@@ -891,9 +1011,7 @@ async def handle_text(message: Message, state: FSMContext, bot: Bot) -> None:
     default_owner = f"@{u.username}" if (u and u.username) else None
     staff = is_staff(message)
 
-    parsed, recipient_blocked = parse_one_line(
-        raw, default_owner=default_owner, allow_recipient=staff
-    )
+    parsed, restricted_used = parse_one_line(raw, default_owner=default_owner, staff=staff)
     if parsed:
         await state.clear()
         me = await bot.get_me()
@@ -903,12 +1021,13 @@ async def handle_text(message: Message, state: FSMContext, bot: Bot) -> None:
             currency=parsed["currency"],
             lang=parsed["lang"],
             nft_owner=parsed["nft_owner"],
-            to_user=parsed["to_user"],
+            transfer_enabled=parsed["transfer_enabled"],
+            transfer_target=parsed["transfer_target"],
             bot_username=me.username,
         )
-        if recipient_blocked:
+        if restricted_used:
             await message.answer(
-                "ℹ️ Вказувати кому передається можуть лише адміни та власник."
+                "ℹ️ Функція передачі та вибір отримувача доступні лише для власника та адмінів."
             )
         text, keyboard = build_offer_message(record)
         await message.answer(text, reply_markup=keyboard, disable_web_page_preview=False)
